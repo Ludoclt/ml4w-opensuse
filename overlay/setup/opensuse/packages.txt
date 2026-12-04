@@ -22,6 +22,7 @@ quickshell awww waybar rofi SwayNotificationCenter
 # --- Tools used by the ML4W scripts and the installer ---
 git curl wget rsync unzip tar jq gum make gcc cargo
 inotify-tools libnotify-tools brightnessctl
+ddcutil    # brightness of external monitors (DDC/CI), used by hypr/scripts/brightness.sh on desktops
 grim slurp wl-clipboard cliphist ImageMagick
 fastfetch btop fzf eza xdg-user-dirs xdg-utils rsvg-convert
 kitty-terminfo    # lets root programs (sudo nano...) handle TERM=xterm-kitty
@@ -67,5 +68,4 @@ brave-browser    # @brave
 
 # --- Optional: uncomment if needed ---
 # tesseract-ocr tesseract-ocr-traineddata-english   # text extraction from a screenshot (hypr/scripts/text-extractor.sh)
-# ddcutil                                           # external monitor brightness over DDC
 # zsh                                               # if you switch from bash to zsh
