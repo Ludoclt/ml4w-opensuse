@@ -1,8 +1,8 @@
 {
-  "name": "ML4W OS for openSUSE Tumbleweed (upstream 2.17)",
+  "name": "ML4W OS for openSUSE Tumbleweed (upstream 2.17.1)",
   "id": "com.ml4w.dotfiles.opensuse",
   "description": "Advanced configuration for the dynamic tiling window manager Hyprland.",
-  "version": "2.17",
+  "version": "2.17.1",
   "author": "Stephan Raabe",
   "homepage": "https://ml4w.com/os/",
   "dependencies": "https://ml4w.com/os/getting-started/dependencies",
