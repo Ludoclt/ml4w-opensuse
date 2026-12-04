@@ -23,7 +23,7 @@ Deliberately left out: Pinta (ML4W's default screenshot editor, heavy), Emote (F
 
 ## Branches
 
-- **`opensuse`** (default branch): the tooling. This is the only branch you edit.
+- **`opensuse`** (default branch): the tooling.
   - `overlay/`: files copied on top of upstream (`setup/` scripts, package lists, options);
   - `tools/`: build, guards, synchronization;
   - `state/`: last published and reviewed upstream versions.
@@ -38,7 +38,7 @@ Deliberately left out: Pinta (ML4W's default screenshot editor, heavy), Emote (F
 5. **Validation in a Tumbleweed container**: every package exists in the official repositories (or in its declared extra repository), the full installation resolves, and Hyprland is recent enough (`setup/opensuse/min-hyprland`).
 6. Publishes to `stable`.
 
-When an issue is opened: read the diff, adapt `overlay/` if needed (e.g. add a package to `packages.txt`), then **Actions → Sync ML4W → Run workflow** with `accept_tag` set to the version (or `accept_subprojects` checked). The issue closes itself once the version is published.
+A blocked version is published once its changes have been reviewed and `overlay/` adapted if needed; the review issue then closes automatically.
 
 ## Installation on openSUSE Tumbleweed
 
