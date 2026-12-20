@@ -52,6 +52,14 @@ if [ -n "${ML4W_SUSE_BROWSER:-}" ]; then
     xdg-settings set default-web-browser "$ML4W_SUSE_BROWSER.desktop" 2> /dev/null || true
 fi
 
+# --- Idle: suspend-then-hibernate when hibernation is set up -----------
+# hypridle.conf is in the installer's "restore" list: this only changes
+# the initial value, an existing configuration is kept.
+if [ -f /etc/systemd/logind.conf.d/50-ml4w-hibernate.conf ]; then
+    sed -i 's/on-timeout = systemctl suspend /on-timeout = systemctl suspend-then-hibernate /' \
+        "$repo_path/dotfiles/.config/hypr/hypridle.conf"
+fi
+
 # --- Sidebar button in the "default" and "starter" Waybar themes -------
 # Upstream still points these two themes to the old sidebar (a missing
 # script and a Flatpak); the other themes use the Quickshell sidebar.

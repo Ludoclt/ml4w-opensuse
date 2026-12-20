@@ -15,7 +15,7 @@ A fork of [ML4W OS](https://github.com/mylinuxforwork/dotfiles) (Stephan Raabe's
 
 ## What you get
 
-A complete desktop without installing a full desktop environment: Wi-Fi (NetworkManager, `nmtui`, graphical editor, tray icon), audio (PipeWire, pavucontrol, media keys), Bluetooth (bluez, blueman), displays (nwg-displays), brightness, night light (hyprsunset), notifications (swaync), lock screen and idle management (hyprlock, hypridle), power menu, screenshots, clipboard history, password prompts (hyprpolkitagent), keyring (gnome-keyring), battery and power profiles, USB drive mounting, system monitor (btop). The `NetworkManager`, `bluetooth` and `power-profiles-daemon` services are enabled by the installation.
+A complete desktop without installing a full desktop environment: Wi-Fi (NetworkManager, `nmtui`, graphical editor, tray icon), audio (PipeWire, pavucontrol, media keys), Bluetooth (bluez, blueman), displays (nwg-displays), brightness, night light (hyprsunset), notifications (swaync), lock screen and idle management (hyprlock, hypridle), power menu, screenshots, clipboard history, password prompts (hyprpolkitagent), keyring (gnome-keyring), battery and power profiles, hibernation on lid close (laptops), USB drive mounting, system monitor (btop). The `NetworkManager`, `bluetooth` and `power-profiles-daemon` services are enabled by the installation.
 
 Applications installed once (`apps.txt`, can be removed): kitty, neovim, nautilus, gnome-text-editor (notes), gnome-calculator, loupe (images), papers (PDF). Brave comes from its official repository and becomes the browser used by ML4W shortcuts (`options.sh`).
 
@@ -87,11 +87,21 @@ sudo plymouth-theme-geeko-setup
 ```
 On the first installation, zypper shows the OBS repository's signing key: check its fingerprint before trusting it.
 
+**Hibernation (laptops)**: closing the lid suspends the laptop, then after 30 minutes (or sooner if the battery runs low) the session is written to disk and the laptop powers off: it draws almost no power, and opening it restores all windows and workspaces (resuming takes 10-20 s). Set up automatically on machines with a battery (`setup/_hibernate.sh`):
+- if the swap is smaller than the RAM, the installer offers to create a swapfile in a Btrfs subvolume `@/swap` (outside of snapper snapshots);
+- dracut's `resume` module is added to the initrd; systemd finds the image through the `HibernateLocation` EFI variable, so the kernel command line is not changed;
+- logind: lid closed → `suspend-then-hibernate`; hypridle's 30-minute idle action does the same on new installations.
+
+Hibernation is impossible while Secure Boot is enabled (kernel lockdown): the installer then skips it. Delay, or disabling: `ML4W_SUSE_HIBERNATE` and `ML4W_SUSE_HIBERNATE_DELAY` in `options.sh`. Test it once with `systemctl hibernate`. On an existing installation, hypridle's configuration is kept: to use the same action on idle,
+```bash
+sed -i --follow-symlinks 's/on-timeout = systemctl suspend /on-timeout = systemctl suspend-then-hibernate /' ~/.config/hypr/hypridle.conf
+```
+
 ## Customization
 
 - Packages: `overlay/setup/opensuse/packages.txt` (system) and `apps.txt` (applications installed once).
 - Extra repositories: `overlay/setup/opensuse/repos.txt` (`alias | priority | url [| signing key url]`, priority > 99).
-- Logo, browser, pywalfox, matugen: `overlay/setup/opensuse/options.sh`.
+- Logo, browser, pywalfox, matugen, hibernation: `overlay/setup/opensuse/options.sh`.
 - Local test without publishing:
   ```bash
   FORK_URL=https://github.com/Ludoclt/ml4w-opensuse.git NO_PUSH=true SKIP_VALIDATE=true tools/sync.sh

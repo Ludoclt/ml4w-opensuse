@@ -7,10 +7,12 @@
 #  - no X11:Wayland, X11:fonts, KDE:Qt6 or duplicate OSS repository;
 #  - extra repositories at low priority, signing keys confirmed by hand;
 #  - a single zypper transaction, without Recommends;
-#  - oh-my-posh is installed only once (in post.sh).
+#  - oh-my-posh is installed only once (in post.sh);
+#  - hibernation on laptops (_hibernate.sh, options.sh).
 # ------------------------------------------------------------------
 
 source "$repo_path/setup/opensuse/lists.sh"
+source "$repo_path/setup/opensuse/options.sh"
 
 ensure_sudo 2> /dev/null || sudo -v
 
@@ -59,3 +61,6 @@ if ! systemctl is-enabled --quiet NetworkManager 2> /dev/null; then
 fi
 
 unset _alias _prio _url _key _suse_pkgs _suse_apps _svc
+
+# --- Hibernation on laptops (options.sh: ML4W_SUSE_HIBERNATE) ---------
+source "$repo_path/setup/_hibernate.sh"
