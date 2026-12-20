@@ -76,6 +76,10 @@ brave-browser    # @brave
 # Installed only: enabled once by hand with `sudo plymouth-theme-geeko-setup`
 plymouth-theme-geeko    # @home_Ludoclt
 
+# --- Wi-Fi window opened by the Waybar network module (GTK4, see post-opensuse.sh) ---
+# Packaged in home:Ludoclt from packaging/nmgui/ of this repository
+nmgui    # @home_Ludoclt
+
 # --- Optional: uncomment if needed ---
 # tesseract-ocr tesseract-ocr-traineddata-english   # text extraction from a screenshot (hypr/scripts/text-extractor.sh)
 # zsh                                               # if you switch from bash to zsh
