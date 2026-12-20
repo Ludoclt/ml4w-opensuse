@@ -51,6 +51,8 @@ _hib_main() {
         _hib_swapfile "$size_g" || return 0
     fi
 
+    if [ -e /swap/swapfile ]; then _hib_selinux_label; fi
+
     # --- initrd: resume module ----------------------------------------
     local dracut_conf=/etc/dracut.conf.d/50-ml4w-resume.conf
     if [ ! -f "$dracut_conf" ]; then
@@ -122,15 +124,7 @@ _hib_swapfile() {
 
     # mkswapfile creates a NOCOW file, allocated contiguously, as swap requires
     sudo btrfs filesystem mkswapfile --size "${size_g}g" /swap/swapfile
-    if command -v selinuxenabled > /dev/null && selinuxenabled; then
-        if command -v semanage > /dev/null; then
-            sudo semanage fcontext -a -t swapfile_t '/swap(/.*)?' 2> /dev/null ||
-                sudo semanage fcontext -m -t swapfile_t '/swap(/.*)?'
-            sudo restorecon -R /swap
-        else
-            sudo chcon -t swapfile_t /swap/swapfile
-        fi
-    fi
+    _hib_selinux_label
     # Higher priority than the swap partition: systemd hibernates into it
     if ! grep -qE '^[^#]*/swap/swapfile[[:space:]]' /etc/fstab; then
         echo "/swap/swapfile none swap defaults,pri=100,nofail 0 0" | sudo tee -a /etc/fstab > /dev/null
@@ -140,6 +134,23 @@ _hib_swapfile() {
     info "Hibernation: ${size_g} GiB swapfile created (/swap/swapfile)"
 }
 
+# SELinux: /swap (the subvolume root) and the swapfile must be swapfile_t,
+# otherwise logind cannot search /swap and refuses to hibernate
+# ("Access denied"). The rule is stored with semanage, so that a relabel
+# of the filesystem keeps it.
+_hib_selinux_label() {
+    command -v selinuxenabled > /dev/null && selinuxenabled || return 0
+    [[ "$(stat -c %C /swap 2> /dev/null)" == *:swapfile_t:* ]] &&
+        [[ "$(stat -c %C /swap/swapfile 2> /dev/null)" == *:swapfile_t:* ]] && return 0
+    if ! command -v semanage > /dev/null; then
+        sudo zypper --non-interactive install --no-recommends policycoreutils-python-utils
+    fi
+    sudo semanage fcontext -a -t swapfile_t '/swap(/.*)?' 2> /dev/null ||
+        sudo semanage fcontext -m -t swapfile_t '/swap(/.*)?'
+    sudo restorecon -RF /swap
+    info "Hibernation: SELinux label swapfile_t set on /swap"
+}
+
 _hib_main
-unset -f _hib_main _hib_swapfile
+unset -f _hib_main _hib_swapfile _hib_selinux_label
 unset _hib_mode _hib_delay
