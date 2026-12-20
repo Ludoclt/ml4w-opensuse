@@ -56,6 +56,36 @@ if [ -n "${ML4W_SUSE_BROWSER:-}" ]; then
     xdg-settings set default-web-browser "$ML4W_SUSE_BROWSER.desktop" 2> /dev/null || true
 fi
 
+# --- Wi-Fi: nmgui (GTK4) instead of nmtui in a terminal ---------------
+# Clicking the Waybar network module runs settings/networkmanager.sh.
+# Falls back to upstream's command (nmtui in a terminal) without nmgui.
+# settings/ is restored on updates: the new value only replaces upstream's
+# default, never a command the user chose.
+_nm_cmd='command -v nmgui > /dev/null && exec nmgui; $(cat ~/.config/ml4w/settings/terminal.sh) --class dotfiles-floating -e ~/.config/ml4w/scripts/ml4w-network'
+_nm_file=".config/ml4w/settings/networkmanager.sh"
+echo "$_nm_cmd" > "$repo_path/dotfiles/$_nm_file"
+sed -i 's#"default": "nmtui"#"default": "nmgui"#' \
+    "$repo_path/dotfiles/.config/ml4w-dotfiles-settings/com.ml4w.dotfiles/settings.json"
+if [ -f "$HOME/$_nm_file" ] && grep -q 'scripts/ml4w-network' "$HOME/$_nm_file"; then
+    echo "$_nm_cmd" > "$HOME/$_nm_file"
+fi
+# nmgui opens as a floating, centered window (like nm-connection-editor)
+_rules="$repo_path/dotfiles/.config/hypr/conf/ml4w.lua"
+if [ -f "$_rules" ] && ! grep -q 'com.network.manager' "$_rules"; then
+    cat >> "$_rules" << 'LUA'
+
+-- nmgui (Wi-Fi, added by ml4w-opensuse)
+hl.window_rule({
+    name = "nmgui",
+    match = {class = "com.network.manager"},
+    float = true,
+    center = true,
+    size = "500 600"
+})
+LUA
+fi
+unset _nm_cmd _nm_file _rules
+
 # --- Default applications by file type (setup/_mimeapps.sh) ----------
 source "$repo_path/setup/_mimeapps.sh"
 
