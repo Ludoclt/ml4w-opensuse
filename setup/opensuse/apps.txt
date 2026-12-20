@@ -1,12 +1,24 @@
-# Suggested applications, installed ONCE (initial installation only).
-# You can uninstall them afterwards: no update will reinstall them.
+# Suggested applications, installed ONCE: on the initial installation, or
+# on the first update after they are added here. You can uninstall them
+# afterwards: no update will reinstall them.
 # These are the applications opened by ML4W shortcuts and menus
-# (~/.config/ml4w/settings).
+# (~/.config/ml4w/settings) and, by default, by Nautilus / xdg-open for
+# each file type (setup/_mimeapps.sh).
 
 kitty kitty-shell-integration   # terminal (+ the script kitty needs to load ~/.bashrc)
 neovim              # terminal editor
-nautilus            # file manager (also extracts archives)
+nautilus            # file manager
 gnome-text-editor   # text editor / notes (settings/editor.sh)
 gnome-calculator    # calculator (settings/calculator.sh)
 loupe               # image viewer
 papers              # PDF viewer
+gnome-font-viewer   # fonts (.ttf, .otf): preview and install
+showtime            # video player (GNOME "Video Player"; codecs in packages.txt)
+decibels            # audio player (GNOME "Audio Player")
+# Archives: browse the contents without extracting, extract, create.
+# File Roller reads most formats itself (libarchive); the tools below
+# add 7z/encrypted zip creation, RAR and older formats.
+file-roller 7zip unar zip
+
+# Not installed (heavy), install by hand if needed:
+#   libreoffice-writer libreoffice-calc libreoffice-impress   # office documents
