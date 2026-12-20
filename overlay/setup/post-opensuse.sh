@@ -26,8 +26,12 @@ fi
 _current=$(matugen --version 2> /dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
 if [ -z "$_current" ] ||
     [ "$(printf '%s\n%s\n' "$ML4W_SUSE_MATUGEN_MIN" "$_current" | sort -V | head -n 1)" != "$ML4W_SUSE_MATUGEN_MIN" ]; then
-    info "Installing matugen (cargo, ~/.cargo/bin)..."
-    cargo install matugen --force
+    if cargo --version > /dev/null 2>&1; then
+        info "Installing matugen (cargo, ~/.cargo/bin)..."
+        cargo install matugen --force || warn "matugen: installation failed"
+    else
+        warn "matugen: cargo is not usable (with rustup: run 'rustup default stable', then update again)"
+    fi
 else
     info "matugen $_current is up to date"
 fi
