@@ -44,6 +44,11 @@ pavucontrol playerctl
 # the ALSA UCM profiles, PipeWire only shows "Dummy Output"
 sof-firmware alsa-ucm-conf
 
+# --- Multimedia codecs (GStreamer: Showtime, Decibels, previews) ---
+# Official repositories: patent-free codecs plus what openSUSE may ship;
+# some formats (e.g. HEVC) may still need Packman's versions.
+gstreamer-plugins-good gstreamer-plugins-bad gstreamer-plugins-ugly gstreamer-plugins-libav
+
 # --- Bluetooth: service + GUI ---
 bluez blueman
 
