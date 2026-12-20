@@ -14,3 +14,4 @@
 # cannot find on its own, like Brave's).
 # ------------------------------------------------------------------
 brave     | 120 | https://brave-browser-rpm-release.s3.brave.com/x86_64/ | https://brave-browser-rpm-release.s3.brave.com/brave-core.asc
+home_Ludoclt | 120 | https://download.opensuse.org/repositories/home:/Ludoclt/openSUSE_Tumbleweed/
