@@ -35,6 +35,15 @@ done < <(suse_repos)
 
 # --- System packages ------------------------------------------------
 mapfile -t _suse_pkgs < <(suse_packages)
+# cargo (needed for matugen) conflicts with the rustup package: when Rust
+# is managed by rustup (RPM, or rustup.rs in ~/.cargo), keep its cargo.
+if rpm -q --quiet rustup 2> /dev/null || [ -x "$HOME/.cargo/bin/rustup" ]; then
+    for _i in "${!_suse_pkgs[@]}"; do
+        [ "${_suse_pkgs[$_i]}" = cargo ] && unset '_suse_pkgs[_i]'
+    done
+    _suse_pkgs=("${_suse_pkgs[@]}")
+    info "Rust is managed by rustup: the cargo package is not installed"
+fi
 info "Installing ${#_suse_pkgs[@]} packages (zypper --no-recommends)..."
 sudo zypper --non-interactive install --no-recommends "${_suse_pkgs[@]}"
 
@@ -85,7 +94,7 @@ if ! systemctl is-enabled --quiet NetworkManager 2> /dev/null; then
     fi
 fi
 
-unset _alias _prio _url _key _suse_pkgs _suse_apps _svc _a _apps_state _apps_v1 _apps_seen
+unset _alias _prio _url _key _suse_pkgs _suse_apps _svc _i _a _apps_state _apps_v1 _apps_seen
 
 # --- Hibernation on laptops (options.sh: ML4W_SUSE_HIBERNATE) ---------
 source "$repo_path/setup/_hibernate.sh"
