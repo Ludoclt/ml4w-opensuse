@@ -56,6 +56,38 @@ if [ -n "${ML4W_SUSE_BROWSER:-}" ]; then
     xdg-settings set default-web-browser "$ML4W_SUSE_BROWSER.desktop" 2> /dev/null || true
 fi
 
+# --- Wi-Fi: GNOME Settings' Wi-Fi panel instead of nmtui in a terminal -
+# Clicking the Waybar network module runs settings/networkmanager.sh.
+# gnome-control-center only starts when it believes it runs under GNOME.
+# It asks nm-applet (the NetworkManager secret agent) for Wi-Fi passwords,
+# so nm-applet is started first if it was turned off.
+# settings/ is restored on updates: the new value only replaces upstream's
+# default (nmtui in a terminal), never a command the user chose.
+_nm_cmd='pgrep -x nm-applet > /dev/null || { nm-applet --indicator & }; XDG_CURRENT_DESKTOP=GNOME exec gnome-control-center wifi'
+_nm_file=".config/ml4w/settings/networkmanager.sh"
+echo "$_nm_cmd" > "$repo_path/dotfiles/$_nm_file"
+sed -i 's#"default": "nmtui"#"default": "XDG_CURRENT_DESKTOP=GNOME gnome-control-center wifi"#' \
+    "$repo_path/dotfiles/.config/ml4w-dotfiles-settings/com.ml4w.dotfiles/settings.json"
+if [ -f "$HOME/$_nm_file" ] && grep -q 'scripts/ml4w-network' "$HOME/$_nm_file"; then
+    echo "$_nm_cmd" > "$HOME/$_nm_file"
+fi
+# GNOME Settings opens as a floating, centered window (like nm-connection-editor)
+_rules="$repo_path/dotfiles/.config/hypr/conf/ml4w.lua"
+if [ -f "$_rules" ] && ! grep -q 'org.gnome.Settings' "$_rules"; then
+    cat >> "$_rules" << 'LUA'
+
+-- GNOME Settings (Wi-Fi panel, added by ml4w-opensuse)
+hl.window_rule({
+    name = "org.gnome.Settings",
+    match = {class = "org.gnome.Settings"},
+    float = true,
+    center = true,
+    size = "900 700"
+})
+LUA
+fi
+unset _nm_cmd _nm_file _rules
+
 # --- Default applications by file type (setup/_mimeapps.sh) ----------
 source "$repo_path/setup/_mimeapps.sh"
 
