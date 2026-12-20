@@ -20,7 +20,8 @@ xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 quickshell awww waybar rofi SwayNotificationCenter
 
 # --- Tools used by the ML4W scripts and the installer ---
-git curl wget rsync unzip tar jq gum make gcc cargo
+git curl wget rsync unzip tar jq gum make gcc
+cargo    # builds matugen; skipped when the rustup package is installed (they conflict)
 inotify-tools libnotify-tools brightnessctl
 ddcutil    # brightness of external monitors (DDC/CI), used by hypr/scripts/brightness.sh on desktops
 grim slurp wl-clipboard cliphist ImageMagick
