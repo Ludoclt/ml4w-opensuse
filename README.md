@@ -4,7 +4,7 @@ A fork of [ML4W OS](https://github.com/mylinuxforwork/dotfiles) (Stephan Raabe's
 
 | Upstream (openSUSE setup) | This fork |
 |---|---|
-| Adds X11:Wayland, X11:fonts, KDE:Qt6, a duplicate of the OSS repository and two `home:` repositories | Official repositories only, plus Brave's official repository **at low priority** |
+| Adds X11:Wayland, X11:fonts, KDE:Qt6, a duplicate of the OSS repository and two `home:` repositories | Official repositories only, plus Brave's official repository and the `home:Ludoclt` OBS repository (Plymouth Geeko theme), both **at low priority** |
 | `zypper install` one package at a time, with Recommends | A single `zypper install --no-recommends` transaction |
 | Unneeded packages (vlc, figlet, htop, xclip, zsh, tesseract, sddm…), reinstalled on every update | Curated list: `setup/opensuse/packages.txt` |
 | Fonts copied to `/usr/share/fonts`, grimblast to `/usr/local` (with sudo) | Everything that is not an RPM goes to `~/.local` |
@@ -80,6 +80,12 @@ sudoedit /etc/pam.d/greetd
 #   after the last "session" line:   session  optional  pam_gnome_keyring.so auto_start
 ```
 The keyring password must be the same as your login password.
+
+**Boot splash**: the `plymouth-theme-geeko` package (openSUSE Geeko, from the `home:Ludoclt` OBS repository) is installed but not enabled. Enable it once, by hand (it renders the images for your screen, selects the theme and rebuilds the initrd):
+```bash
+sudo plymouth-theme-geeko-setup
+```
+On the first installation, zypper shows the OBS repository's signing key: check its fingerprint before trusting it.
 
 ## Customization
 

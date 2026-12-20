@@ -66,6 +66,10 @@ noto-sans-fonts noto-coloremoji-fonts
 # --- Browser (Brave's official repository, see repos.txt) ---
 brave-browser    # @brave
 
+# --- Boot splash (Plymouth Geeko theme, home:Ludoclt on OBS, see repos.txt) ---
+# Installed only: enabled once by hand with `sudo plymouth-theme-geeko-setup`
+plymouth-theme-geeko    # @home_Ludoclt
+
 # --- Optional: uncomment if needed ---
 # tesseract-ocr tesseract-ocr-traineddata-english   # text extraction from a screenshot (hypr/scripts/text-extractor.sh)
 # zsh                                               # if you switch from bash to zsh
