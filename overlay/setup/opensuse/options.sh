@@ -18,3 +18,12 @@ ML4W_SUSE_MATUGEN_MIN="4.0.0"
 # Only sets the initial value: your choice in ML4W Settings is kept afterwards.
 # Brave is installed from its official repository (repos.txt, packages.txt).
 ML4W_SUSE_BROWSER="brave-browser"
+
+# Hibernation (setup/_hibernate.sh): closing the lid suspends, then saves the
+# session to disk and powers off after ML4W_SUSE_HIBERNATE_DELAY (or sooner
+# if the battery runs low). auto = laptops only, 1 = always, 0 = never.
+# Creates a swapfile (after confirmation) if the swap is smaller than the RAM.
+ML4W_SUSE_HIBERNATE=auto
+
+# Time spent in suspend before hibernating (systemd time span: 30min, 2h...)
+ML4W_SUSE_HIBERNATE_DELAY="30min"
