@@ -1,0 +1,8 @@
+-------------------------------------------------------------------
+Sun Dec 20 22:45:00 UTC 2026 - Ludovic <70451460+Ludoclt@users.noreply.github.com>
+
+- Initial package: nmgui 1.0.0+git20251030.8bf7a76 (v1.0.0 plus
+  upstream fixes: localization, known-connection check by SSID,
+  Esc key quits).
+- Fix the "Forget network" error path for python-nmcli 1.8
+  (ConnectionDeleteFailedException).
