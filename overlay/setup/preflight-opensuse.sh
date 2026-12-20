@@ -38,14 +38,39 @@ mapfile -t _suse_pkgs < <(suse_packages)
 info "Installing ${#_suse_pkgs[@]} packages (zypper --no-recommends)..."
 sudo zypper --non-interactive install --no-recommends "${_suse_pkgs[@]}"
 
-# --- Suggested applications: initial installation only ---------------
-if [ "${is_update:-false}" != true ]; then
-    mapfile -t _suse_apps < <(suse_apps)
-    if [ ${#_suse_apps[@]} -gt 0 ]; then
+# --- Suggested applications: installed once ---------------------------
+# Each application is offered once: installed on the initial installation,
+# or on the first update that adds it to apps.txt. An application you
+# uninstall is never reinstalled (the list of offered ones is kept in
+# ~/.local/state/ml4w-opensuse/apps-offered).
+_apps_state="${XDG_STATE_HOME:-$HOME/.local/state}/ml4w-opensuse/apps-offered"
+# Applications of apps.txt before apps-offered existed (installations
+# made before it already got them)
+_apps_v1="kitty kitty-shell-integration neovim nautilus gnome-text-editor gnome-calculator loupe papers"
+declare -A _apps_seen=()
+if [ -f "$_apps_state" ]; then
+    while read -r _a; do [ -n "$_a" ] && _apps_seen[$_a]=1; done < "$_apps_state"
+elif [ "${is_update:-false}" = true ]; then
+    for _a in $_apps_v1; do _apps_seen[$_a]=1; done
+fi
+_suse_apps=()
+while read -r _a; do
+    [ -n "${_apps_seen[$_a]:-}" ] || _suse_apps+=("$_a")
+done < <(suse_apps)
+if [ ${#_suse_apps[@]} -gt 0 ]; then
+    if [ "${is_update:-false}" = true ]; then
+        info "New suggested applications (installed once, you can uninstall them): ${_suse_apps[*]}"
+    else
         info "Installing suggested applications: ${_suse_apps[*]}"
-        sudo zypper --non-interactive install --no-recommends "${_suse_apps[@]}"
+    fi
+    if sudo zypper --non-interactive install --no-recommends "${_suse_apps[@]}"; then
+        for _a in "${_suse_apps[@]}"; do _apps_seen[$_a]=1; done
+    else
+        warn "Suggested applications: installation failed, they will be offered again on the next update"
     fi
 fi
+mkdir -p "$(dirname "$_apps_state")"
+printf '%s\n' "${!_apps_seen[@]}" | sort > "$_apps_state"
 
 # --- System services --------------------------------------------------
 for _svc in bluetooth power-profiles-daemon; do
@@ -60,7 +85,7 @@ if ! systemctl is-enabled --quiet NetworkManager 2> /dev/null; then
     fi
 fi
 
-unset _alias _prio _url _key _suse_pkgs _suse_apps _svc
+unset _alias _prio _url _key _suse_pkgs _suse_apps _svc _a _apps_state _apps_v1 _apps_seen
 
 # --- Hibernation on laptops (options.sh: ML4W_SUSE_HIBERNATE) ---------
 source "$repo_path/setup/_hibernate.sh"

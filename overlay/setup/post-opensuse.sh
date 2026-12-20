@@ -52,6 +52,9 @@ if [ -n "${ML4W_SUSE_BROWSER:-}" ]; then
     xdg-settings set default-web-browser "$ML4W_SUSE_BROWSER.desktop" 2> /dev/null || true
 fi
 
+# --- Default applications by file type (setup/_mimeapps.sh) ----------
+source "$repo_path/setup/_mimeapps.sh"
+
 # --- Idle: suspend-then-hibernate when hibernation is set up -----------
 # hypridle.conf is in the installer's "restore" list: this only changes
 # the initial value, an existing configuration is kept.
