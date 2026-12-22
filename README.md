@@ -94,7 +94,7 @@ On the first installation, zypper shows the OBS repository's signing key: check 
 - dracut's `resume` module is added to the initrd; systemd finds the image through the `HibernateLocation` EFI variable, so the kernel command line is not changed;
 - logind: lid closed → `suspend-then-hibernate`; hypridle's 30-minute idle action does the same on new installations.
 
-Hibernation is impossible while Secure Boot is enabled (kernel lockdown): the installer then skips it. Delay, or disabling: `ML4W_SUSE_HIBERNATE` and `ML4W_SUSE_HIBERNATE_DELAY` in `options.sh`. Test it once with `systemctl hibernate`. On an existing installation, hypridle's configuration is kept: to use the same action on idle,
+Hibernation is impossible while Secure Boot is enabled (kernel lockdown): the installer then skips it. Once the session is on disk, the laptop powers off like a normal shutdown (`HibernateMode=shutdown`): the firmware's S4 mode can hang with the laptop left on, draining the battery. Opening the lid then does not power it on, unless the firmware has a "power on when lid is opened" setting. Delay, power-off mode, or disabling: `ML4W_SUSE_HIBERNATE`, `ML4W_SUSE_HIBERNATE_DELAY` and `ML4W_SUSE_HIBERNATE_MODE` in `options.sh`. Test it once with `systemctl hibernate`. On an existing installation, hypridle's configuration is kept: to use the same action on idle,
 ```bash
 sed -i --follow-symlinks 's/on-timeout = systemctl suspend /on-timeout = systemctl suspend-then-hibernate /' ~/.config/hypr/hypridle.conf
 ```

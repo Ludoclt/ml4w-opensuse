@@ -27,3 +27,9 @@ ML4W_SUSE_HIBERNATE=auto
 
 # Time spent in suspend before hibernating (systemd time span: 30min, 2h...)
 ML4W_SUSE_HIBERNATE_DELAY="30min"
+
+# How the laptop powers off once the session is on disk. shutdown = like a
+# normal shutdown (reliable; opening the lid does not power it on, unless
+# the firmware has a "power on when lid is opened" setting). Empty = systemd's
+# default (platform, ACPI S4), which can hang with the laptop left on.
+ML4W_SUSE_HIBERNATE_MODE="shutdown"
