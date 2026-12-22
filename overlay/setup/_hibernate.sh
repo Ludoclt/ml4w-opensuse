@@ -22,6 +22,7 @@
 
 _hib_mode=${ML4W_SUSE_HIBERNATE:-auto}
 _hib_delay=${ML4W_SUSE_HIBERNATE_DELAY:-30min}
+_hib_hmode=${ML4W_SUSE_HIBERNATE_MODE-shutdown}
 
 _hib_main() {
     case "$_hib_mode" in
@@ -74,9 +75,15 @@ _hib_main() {
         "[Login]" \
         "HandleLidSwitch=suspend-then-hibernate" \
         "HandleLidSwitchExternalPower=suspend-then-hibernate")
-    sleep_new=$(printf '%s\n' "# ml4w-opensuse (setup/_hibernate.sh): ML4W_SUSE_HIBERNATE_DELAY in options.sh" \
+    sleep_new=$(printf '%s\n' "# ml4w-opensuse (setup/_hibernate.sh): ML4W_SUSE_HIBERNATE_DELAY/_MODE in options.sh" \
         "[Sleep]" \
         "HibernateDelaySec=$_hib_delay")
+    # shutdown: power off like a normal shutdown once the image is written.
+    # The default (platform, ACPI S4) can hang there on some firmware (seen
+    # on an HP EliteBook 840 G10): the frozen laptop then drains its battery.
+    if [ -n "$_hib_hmode" ]; then
+        sleep_new+=$'\n'"HibernateMode=$_hib_hmode"
+    fi
     if [ "$(cat "$sleep_conf" 2> /dev/null)" != "$sleep_new" ]; then
         echo "$sleep_new" | sudo tee "$sleep_conf" > /dev/null
     fi
@@ -153,4 +160,4 @@ _hib_selinux_label() {
 
 _hib_main
 unset -f _hib_main _hib_swapfile _hib_selinux_label
-unset _hib_mode _hib_delay
+unset _hib_mode _hib_delay _hib_hmode
